@@ -17,3 +17,9 @@
 - [ ] Make payment fulfillment idempotent and recurring renewals account-specific.
 - [ ] Add per-account payment attempt history and independent tier verification tests.
 - [ ] Verify Golden Merchant auto-debit only after its real Razorpay plan mapping is confirmed.
+- [ ] Fix Admin merchant approval to report and confirm successful status changes.
+- [ ] Provide an Admin merchant shop list with detail inspection and approval status.
+- [ ] Keep premium badges synchronized only with verified, active paid entitlements.
+- [ ] Track every user linked to an agent, including registrations without subscriptions.
+- [ ] Show referred account details and referral totals in the Agent Portal.
+- [ ] Verify paid referral earnings are credited once to the correct agent.

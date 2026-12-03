@@ -2543,6 +2543,21 @@ export type Database = {
           bound: boolean
         }[]
       }
+      agent_referral_roster: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          account_created_at: string
+          payment_amount: number
+          payment_module: string
+          payment_plan: string
+          payment_status: string
+          referral_id: string
+          referred_at: string
+          shop_name: string
+          source: string
+          user_display_name: string
+        }[]
+      }
       agent_transaction_log: {
         Args: {
           p_agent_id?: string

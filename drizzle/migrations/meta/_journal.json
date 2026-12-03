@@ -43,6 +43,13 @@
       "when": 1794628263466,
       "tag": "0005_isolate_razorpay_payments",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796299928557,
+      "tag": "0006_fix_agent_referral_roster_and_commissions",
+      "breakpoints": true
     }
   ]
 }
