@@ -30,6 +30,7 @@ export type Database = {
           user_name: string
           user_phone: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -74,6 +75,7 @@ export type Database = {
           severity: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -110,6 +112,7 @@ export type Database = {
           plan: string
           razorpay_payment_id: string | null
         }
+        ComputedFields: never
         Insert: {
           agent_id: string
           amount: number
@@ -152,6 +155,7 @@ export type Database = {
           shop_name: string | null
           source: string
         }
+        ComputedFields: never
         Insert: {
           agent_id: string
           created_at?: string
@@ -196,6 +200,7 @@ export type Database = {
           upi_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           account_holder_name?: string | null
           admin_notes?: string
@@ -264,6 +269,7 @@ export type Database = {
           user_id: string
           wallet_balance: number
         }
+        ComputedFields: never
         Insert: {
           aadhaar_back_url?: string | null
           aadhaar_front_url?: string | null
@@ -344,6 +350,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -385,7 +392,7 @@ export type Database = {
           admin_notes: string
           big_merchant_id: string
           category: string
-          category_details: Json
+          category_details: NonNullable<Json>
           city: string | null
           coordinator_id: string | null
           created_at: string
@@ -413,6 +420,7 @@ export type Database = {
           user_id: string
           video_ad_url: string | null
         }
+        ComputedFields: never
         Insert: {
           aadhaar_back_url?: string | null
           aadhaar_front_url?: string | null
@@ -421,7 +429,7 @@ export type Database = {
           admin_notes?: string
           big_merchant_id?: string
           category?: string
-          category_details?: Json
+          category_details?: NonNullable<Json>
           city?: string | null
           coordinator_id?: string | null
           created_at?: string
@@ -457,7 +465,7 @@ export type Database = {
           admin_notes?: string
           big_merchant_id?: string
           category?: string
-          category_details?: Json
+          category_details?: NonNullable<Json>
           city?: string | null
           coordinator_id?: string | null
           created_at?: string
@@ -522,6 +530,7 @@ export type Database = {
           updated_at: string
           verification_status: string
         }
+        ComputedFields: never
         Insert: {
           admin_notes?: string | null
           admin_verified?: boolean
@@ -612,6 +621,7 @@ export type Database = {
           user_id: string
           weight_kg: number
         }
+        ComputedFields: never
         Insert: {
           aadhaar_last4?: string | null
           address?: string | null
@@ -669,6 +679,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           blood_group: string
           city?: string | null
@@ -718,6 +729,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           buyer_id: string
           classified_id: string
@@ -751,6 +763,7 @@ export type Database = {
           seller_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           archived_by?: string[]
           buyer_id: string
@@ -789,6 +802,7 @@ export type Database = {
           message: string
           sender_id: string
         }
+        ComputedFields: never
         Insert: {
           conversation_id: string
           created_at?: string
@@ -830,6 +844,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           city?: string | null
@@ -875,6 +890,7 @@ export type Database = {
           user_name: string | null
           user_phone: string | null
         }
+        ComputedFields: never
         Insert: {
           complaint_text: string
           created_at?: string
@@ -905,6 +921,7 @@ export type Database = {
           requester_id: string
           status: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -942,6 +959,7 @@ export type Database = {
           plan: string
           razorpay_payment_id: string | null
         }
+        ComputedFields: never
         Insert: {
           agent_id?: string | null
           amount: number
@@ -999,6 +1017,7 @@ export type Database = {
           upi_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           account_holder_name?: string | null
           admin_notes?: string
@@ -1070,6 +1089,7 @@ export type Database = {
           user_id: string
           wallet_balance: number
         }
+        ComputedFields: never
         Insert: {
           aadhaar_back_url?: string | null
           aadhaar_front_url?: string | null
@@ -1141,6 +1161,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1162,16 +1183,17 @@ export type Database = {
       duplicate_attempts: {
         Row: {
           attempted_user_id: string | null
-          context: Json
+          context: NonNullable<Json>
           created_at: string
           existing_user_id: string | null
           id: string
           kind: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           attempted_user_id?: string | null
-          context?: Json
+          context?: NonNullable<Json>
           created_at?: string
           existing_user_id?: string | null
           id?: string
@@ -1180,7 +1202,7 @@ export type Database = {
         }
         Update: {
           attempted_user_id?: string | null
-          context?: Json
+          context?: NonNullable<Json>
           created_at?: string
           existing_user_id?: string | null
           id?: string
@@ -1204,6 +1226,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           admin_notes?: string
@@ -1247,6 +1270,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           admin_notes?: string | null
           applicant_name?: string
@@ -1284,6 +1308,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1317,6 +1342,7 @@ export type Database = {
           seeker_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           archived_by?: string[]
           created_at?: string
@@ -1347,6 +1373,7 @@ export type Database = {
           message: string
           sender_id: string
         }
+        ComputedFields: never
         Insert: {
           conversation_id: string
           created_at?: string
@@ -1385,6 +1412,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           city?: string | null
           company_name?: string | null
@@ -1452,6 +1480,7 @@ export type Database = {
           user_id: string
           verified_at: string
         }
+        ComputedFields: never
         Insert: {
           aadhaar_back_url?: string | null
           aadhaar_front_url?: string | null
@@ -1508,6 +1537,7 @@ export type Database = {
           recorded_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           accuracy?: number | null
           battery_level?: number | null
@@ -1558,6 +1588,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           aadhaar_back_url?: string | null
           aadhaar_front_url?: string | null
@@ -1631,6 +1662,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string
@@ -1676,7 +1708,7 @@ export type Database = {
           admin_notes: string
           big_merchant_id: string | null
           category: string | null
-          category_details: Json
+          category_details: NonNullable<Json>
           city: string | null
           created_at: string
           description: string | null
@@ -1707,6 +1739,7 @@ export type Database = {
           user_id: string
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           aadhaar_back_url?: string | null
           aadhaar_front_url?: string | null
@@ -1717,7 +1750,7 @@ export type Database = {
           admin_notes?: string
           big_merchant_id?: string | null
           category?: string | null
-          category_details?: Json
+          category_details?: NonNullable<Json>
           city?: string | null
           created_at?: string
           description?: string | null
@@ -1758,7 +1791,7 @@ export type Database = {
           admin_notes?: string
           big_merchant_id?: string | null
           category?: string | null
-          category_details?: Json
+          category_details?: NonNullable<Json>
           city?: string | null
           created_at?: string
           description?: string | null
@@ -1803,6 +1836,7 @@ export type Database = {
           status: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           customer_id: string
@@ -1847,6 +1881,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_type: string
@@ -1886,7 +1921,7 @@ export type Database = {
           currency: string
           error_message: string | null
           id: string
-          metadata: Json
+          metadata: NonNullable<Json>
           module: string
           plan: string
           razorpay_order_id: string | null
@@ -1898,13 +1933,14 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
           currency?: string
           error_message?: string | null
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           module: string
           plan: string
           razorpay_order_id?: string | null
@@ -1922,7 +1958,7 @@ export type Database = {
           currency?: string
           error_message?: string | null
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           module?: string
           plan?: string
           razorpay_order_id?: string | null
@@ -1952,6 +1988,7 @@ export type Database = {
           slug: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           admin_notes?: string
           created_at?: string
@@ -2011,6 +2048,7 @@ export type Database = {
           provider: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           avatar_url?: string | null
@@ -2063,6 +2101,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -2106,6 +2145,7 @@ export type Database = {
           shop_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -2134,6 +2174,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           city?: string | null
           created_at?: string
@@ -2169,6 +2210,7 @@ export type Database = {
           id: string
           merchant_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_type: string
@@ -2201,6 +2243,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           comment?: string
           created_at?: string
@@ -2234,6 +2277,7 @@ export type Database = {
           razorpay_key_reference: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           admin_area_label?: string
           admin_security_updated_at?: string | null
@@ -2274,6 +2318,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           admin_notes?: string | null
           city?: string | null
@@ -2314,6 +2359,7 @@ export type Database = {
           recipient_type: string
           recipient_user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           alert_id: string
           distance_meters?: number | null
@@ -2358,6 +2404,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           accuracy?: number | null
           created_at?: string
@@ -2390,6 +2437,7 @@ export type Database = {
           target_lang: string
           translated_text: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -2419,6 +2467,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           current_period_end?: string | null
@@ -2452,6 +2501,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -2554,11 +2604,17 @@ export type Database = {
         }
         Returns: Json
       }
-      generate_agent_code: { Args: never; Returns: string }
-      generate_big_merchant_code: { Args: never; Returns: string }
-      generate_coordinator_code: { Args: never; Returns: string }
+      generate_agent_code: { Args: Record<PropertyKey, never>; Returns: string }
+      generate_big_merchant_code: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      generate_coordinator_code: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       golden_merchant_video_ads: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           big_merchant_id: string
           category: string
@@ -2576,7 +2632,7 @@ export type Database = {
         Returns: boolean
       }
       list_published_matrimony_profiles: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           about_me: string
           city: string
@@ -2662,7 +2718,7 @@ export type Database = {
         }[]
       }
       public_seo_routes: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           lastmod: string
           path: string
