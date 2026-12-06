@@ -564,15 +564,18 @@ const AgentDashboardInner = ({ agent }: { agent: AgentRow }) => {
   const [withdrawals, setWithdrawals] = useState<any[]>([]);
 
   const load = async () => {
-    const [{ data: refs }, { data: comms }, { data: wds }] = await Promise.all([
-      supabase.from("agent_referrals").select("*").eq("agent_id", agent.id).order("created_at", { ascending: false }),
+    const [{ data: refs, error: referralError }, { data: comms }, { data: wds }] = await Promise.all([
+      supabase.rpc("agent_referral_roster"),
       supabase.from("agent_commissions").select("*").eq("agent_id", agent.id).order("created_at", { ascending: false }),
       supabase.from("agent_withdrawals").select("*").eq("agent_id", agent.id).order("created_at", { ascending: false }),
     ]);
+    if (referralError) toast.error(referralError.message || "Could not load referred accounts");
     setReferrals(refs || []);
     setCommissions(comms || []);
     setWithdrawals(wds || []);
   };
+
+  const paidReferralCount = referrals.filter((referral) => referral.payment_status === "Paid").length;
 
   useEffect(() => {
     void load();
@@ -626,7 +629,7 @@ const AgentDashboardInner = ({ agent }: { agent: AgentRow }) => {
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Card><CardContent className="p-4"><p className="text-xs text-muted-foreground">Total Referrals</p><p className="text-2xl font-bold">{referrals.length}</p></CardContent></Card>
-        <Card><CardContent className="p-4"><p className="text-xs text-muted-foreground">Paid Subscriptions</p><p className="text-2xl font-bold">{commissions.length}</p></CardContent></Card>
+        <Card><CardContent className="p-4"><p className="text-xs text-muted-foreground">Referred Accounts with Payments</p><p className="text-2xl font-bold">{paidReferralCount}</p></CardContent></Card>
         <Card><CardContent className="p-4"><p className="text-xs text-muted-foreground">Total Earned</p><p className="text-2xl font-bold">{inr(agent.wallet_balance)}</p></CardContent></Card>
       </div>
 
@@ -661,10 +664,14 @@ const AgentDashboardInner = ({ agent }: { agent: AgentRow }) => {
               {referrals.map((r) => (
                 <div key={r.id} className="flex items-center justify-between rounded-lg border p-3 text-sm">
                   <div>
-                    <p className="font-medium">{r.shop_name || (r.source === "login_agent_id" ? "Login (Agent ID)" : "User")}</p>
-                    <p className="text-xs text-muted-foreground">{new Date(r.created_at).toLocaleDateString("en-IN")}</p>
+                    <p className="font-medium">{r.shop_name || r.user_display_name || "Referred user"}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {r.shop_name && r.user_display_name ? `${r.user_display_name} · ` : ""}
+                      {r.source === "login_agent_id" ? "Agent ID registration" : "Merchant registration"} · {new Date(r.account_created_at || r.referred_at).toLocaleDateString("en-IN")}
+                    </p>
+                    {r.payment_status === "Paid" && <p className="mt-1 text-xs text-muted-foreground capitalize">{String(r.payment_module || "").replace(/_/g, " ")} · {r.payment_plan || ""} · {inr(Number(r.payment_amount || 0))}</p>}
                   </div>
-                  <Badge variant="secondary">Joined</Badge>
+                  <Badge variant={r.payment_status === "Paid" ? "default" : "secondary"}>{r.payment_status === "Paid" ? "Paid" : "Registered"}</Badge>
                 </div>
               ))}
             </div>

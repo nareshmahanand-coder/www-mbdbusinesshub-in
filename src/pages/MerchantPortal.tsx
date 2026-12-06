@@ -141,11 +141,14 @@ const MerchantPortal = () => {
       access_status: "active",
     }).select("id").maybeSingle();
     if (error) { toast.error("Shop registration failed"); return; }
-    await attachAgentReferral({
+    const referralResult = await attachAgentReferral({
       merchantUserId: user.id,
       merchantProfileId: created?.id ?? null,
       shopName: form.shopName,
-    }).catch(() => {});
+    }).catch(() => ({ ok: false as const, reason: "insert" as const }));
+    if (referralResult?.ok === false) {
+      toast.error("Shop registered, but the Agent ID referral could not be linked. Please contact support.");
+    }
     toast.success("मुफ़्त रजिस्ट्रेशन सफल! आप चाहें तो प्रीमियम में अपग्रेड कर सकते हैं।");
     setSubmitted(true);
   };
@@ -448,13 +451,11 @@ const MerchantPortal = () => {
 
             <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <MerchantPremiumLinkButton
-                paymentUrl="https://rzp.io/rzp/md63vYt8"
                 plan="monthly"
                 buttonText="Merchant Portal ₹99 Monthly Plan"
                 buttonClassName="w-full rounded-2xl bg-orange-500 px-4 py-5 text-base font-bold leading-tight text-white shadow-sm transition-all hover:bg-orange-600"
               />
               <MerchantPremiumLinkButton
-                paymentUrl="https://rzp.io/rzp/gdhg7YC4"
                 plan="yearly"
                 buttonText="Merchant Portal ₹999 Yearly Plan"
                 buttonClassName="w-full rounded-2xl bg-green-600 px-4 py-5 text-base font-bold leading-tight text-white shadow-sm transition-all hover:bg-green-700"

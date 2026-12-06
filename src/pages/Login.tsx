@@ -55,9 +55,11 @@ export default function Login() {
     if (regType !== "agent") return;
     const code = agentId.trim().toUpperCase();
     if (!code) return;
-    const res = await linkUserToAgentCode(userId, code);
+    const res = await linkUserToAgentCode(userId, code).catch(() => ({ ok: false as const, reason: "insert" as const }));
     if (res.ok) toast.success(`Agent ${code} से जुड़ गए`);
-    else toast.error("Agent ID अमान्य है — रजिस्ट्रेशन self के रूप में हुआ");
+    else if (res.reason === "already_bound") toast.error("This account is already linked to a different Agent ID.");
+    else if (res.reason === "insert" || res.reason === "lookup") toast.error("Agent ID could not be linked. Please retry before continuing.");
+    else toast.error("Agent ID अमान्य है — कृपया सही Agent ID दर्ज करें।");
   };
 
   // When the email is already agent-bound, force the Agent option and lock the code.
@@ -88,7 +90,7 @@ export default function Login() {
 
   // If already authenticated, leave the login page.
   useEffect(() => {
-    if (!loading && user) {
+    if (!loading && !busy && user) {
       const destination = getPostLoginDestinationForUser(user, next, isSuperUser);
       if (Capacitor.isNativePlatform()) {
         window.location.replace(destination);
@@ -96,7 +98,7 @@ export default function Login() {
         navigate(destination, { replace: true });
       }
     }
-  }, [loading, user, next, navigate, isSuperUser]);
+  }, [loading, busy, user, next, navigate, isSuperUser]);
 
   // Android WebView can return to /login before React auth context receives the
   // OAuth SIGNED_IN event. If a valid session is already stored, leave login

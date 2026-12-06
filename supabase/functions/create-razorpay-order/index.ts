@@ -35,6 +35,22 @@ serve(async (req) => {
       return new Response(JSON.stringify({ error: "Invalid payment module or plan" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
+    const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
+    const profileTable: Record<string, string> = {
+      merchant_premium: "merchant_profiles",
+      marriage_bureau: "matrimony_profiles",
+      coordinator: "coordinators",
+      big_merchant: "big_merchants",
+    };
+    const requiredTable = profileTable[module];
+    if (requiredTable) {
+      const { data: ownedProfile, error: profileError } = await admin.from(requiredTable).select("id").eq("user_id", userData.user.id).maybeSingle();
+      if (profileError) throw profileError;
+      if (!ownedProfile) {
+        return new Response(JSON.stringify({ error: "Complete this account's registration before purchasing its subscription." }), { status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+    }
+
     const receipt = `mbd_${module}_${plan}_${Date.now()}`.slice(0, 40);
     const orderResp = await fetch("https://api.razorpay.com/v1/orders", {
       method: "POST",
@@ -61,7 +77,6 @@ serve(async (req) => {
       return new Response(JSON.stringify({ error: "Could not start payment. Please retry." }), { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
-    const admin = createClient(supabaseUrl, serviceKey);
     const { data: orderData, error: insertError } = await admin.from("payment_orders").insert({
       user_id: userData.user.id,
       module,

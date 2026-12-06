@@ -26,30 +26,50 @@ export const lookupAgentByCode = async (code: string) => {
   return match?.id ? match : null;
 };
 
+type AgentReferralResult =
+  | { ok: true; agent?: { id: string; agent_code: string; name: string; status: string }; skipped?: true }
+  | { ok: false; reason: "invalid" | "already_bound" | "lookup" | "insert" };
+
+const recordAgentReferral = async (params: {
+  userId: string;
+  code: string;
+  source: string;
+  merchantProfileId?: string | null;
+  shopName?: string | null;
+}): Promise<AgentReferralResult> => {
+  const match = await lookupAgentByCode(params.code);
+  if (!match) return { ok: false, reason: "invalid" };
+
+  const { data: existing, error: existingError } = await supabase
+    .from("agent_referrals")
+    .select("id,agent_id")
+    .eq("merchant_user_id", params.userId)
+    .maybeSingle();
+  if (existingError) return { ok: false, reason: "lookup" };
+  if (existing) {
+    if (existing.agent_id !== match.id) return { ok: false, reason: "already_bound" };
+    clearStoredAgentReferral();
+    return { ok: true, agent: match };
+  }
+
+  const { error } = await supabase.from("agent_referrals").insert({
+    agent_id: match.id,
+    merchant_user_id: params.userId,
+    merchant_profile_id: params.merchantProfileId ?? null,
+    shop_name: params.shopName ?? null,
+    source: params.source,
+  });
+  if (error) return { ok: false, reason: "insert" };
+  clearStoredAgentReferral();
+  return { ok: true, agent: match };
+};
+
 /**
  * Link a freshly logged-in / registered user to the agent whose Agent ID they
  * entered on the login screen. No-ops when the code is invalid or a link exists.
  */
 export const linkUserToAgentCode = async (userId: string, code: string) => {
-  const match = await lookupAgentByCode(code);
-  if (!match) return { ok: false as const, reason: "invalid" as const };
-
-  const { data: existing } = await supabase
-    .from("agent_referrals")
-    .select("id")
-    .eq("merchant_user_id", userId)
-    .limit(1)
-    .maybeSingle();
-  if (existing) return { ok: true as const, agent: match };
-
-  const { error } = await supabase.from("agent_referrals").insert({
-    agent_id: match.id,
-    merchant_user_id: userId,
-    source: "login_agent_id",
-  });
-  if (error) return { ok: false as const, reason: "insert" as const };
-  clearStoredAgentReferral();
-  return { ok: true as const, agent: match };
+  return recordAgentReferral({ userId, code, source: "login_agent_id" });
 };
 
 /**
@@ -62,18 +82,12 @@ export const attachAgentReferral = async (params: {
   shopName?: string | null;
 }) => {
   const code = getStoredAgentReferral();
-  if (!code) return;
-
-  const { data: agent } = await supabase.rpc("lookup_agent_by_code", { p_code: code });
-  const match = Array.isArray(agent) ? agent[0] : agent;
-  if (!match?.id) return;
-
-  await supabase.from("agent_referrals").insert({
-    agent_id: match.id,
-    merchant_user_id: params.merchantUserId,
-    merchant_profile_id: params.merchantProfileId ?? null,
-    shop_name: params.shopName ?? null,
+  if (!code) return { ok: true as const, skipped: true as const };
+  return recordAgentReferral({
+    userId: params.merchantUserId,
+    code,
+    source: "merchant_signup_referral",
+    merchantProfileId: params.merchantProfileId,
+    shopName: params.shopName,
   });
-
-  clearStoredAgentReferral();
 };

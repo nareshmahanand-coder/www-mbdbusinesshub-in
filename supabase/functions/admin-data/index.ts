@@ -108,8 +108,18 @@ Deno.serve(async (req) => {
         return json({ rows: data || [] });
       }
       case "merchants": {
-        const { data } = await sb.from("merchant_profiles").select("*").order("created_at", { ascending: false }).limit(1000);
-        return json({ rows: data || [] });
+        const page = Math.max(1, Number(body.page) || 1);
+        const pageSize = Math.min(100, Math.max(1, Number(body.pageSize) || 50));
+        const search = String(body.query || "").trim().replace(/[(),.%_*\\"']/g, " ").replace(/\s+/g, " ").slice(0, 100);
+        let query = sb.from("merchant_profiles").select(
+          "id,user_id,shop_name,shop_name_hindi,owner_name,category,category_details,service_tags,city,address,pincode,phone,whatsapp,description,photos,access_status,suspension_reason,is_premium,premium_plan,premium_start_date,plan_ends_at,is_big_merchant,big_merchant_id,is_verified,created_at,slug",
+          { count: "exact" },
+        ).order("created_at", { ascending: false });
+        if (search) query = query.or(`shop_name.ilike.%${search}%,owner_name.ilike.%${search}%,phone.ilike.%${search}%,city.ilike.%${search}%`);
+        const offset = (page - 1) * pageSize;
+        const { data, error, count } = await query.range(offset, offset + pageSize - 1);
+        if (error) return json({ error: error.message }, 400);
+        return json({ rows: data || [], total: count || 0, page, pageSize });
       }
       case "matrimony": {
         const { data } = await sb.from("matrimony_profiles").select("*").order("created_at", { ascending: false }).limit(1000);
@@ -407,6 +417,22 @@ Deno.serve(async (req) => {
         const { error } = await sb.from(table).update(patch).eq("id", id);
         if (error) return json({ error: error.message }, 400);
         return json({ ok: true });
+      }
+      case "merchant_status": {
+        const { id, verified } = body;
+        if (typeof id !== "string" || !id || typeof verified !== "boolean") {
+          return json({ error: "merchant id and verified status required" }, 400);
+        }
+        const { data, error } = await sb
+          .from("merchant_profiles")
+          .update({ is_verified: verified })
+          .eq("id", id)
+          .select("id,is_verified,access_status")
+          .maybeSingle();
+        if (error) return json({ error: error.message }, 400);
+        if (!data) return json({ error: "Merchant shop was not found" }, 404);
+        if (data.is_verified !== verified) return json({ error: "Approval status was not saved" }, 409);
+        return json({ ok: true, row: data });
       }
       case "block_user": {
         // body: { user_id, reason }

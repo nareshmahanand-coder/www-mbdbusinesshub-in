@@ -4,7 +4,7 @@ import {
   LayoutDashboard, Users, Store, Heart, CreditCard, ShieldCheck,
   MessageSquareWarning, Send, Receipt, BarChart3, Settings as SettingsIcon,
   LogOut, Search, CheckCircle2, XCircle, Eye, RefreshCw, Moon, Sun,
-  MapPin, Phone, Calendar, FileCheck2, Mail, Ban, ShieldOff, Trash2, UserX,
+  MapPin, Phone, Calendar, FileCheck2, Mail, Ban, ShieldOff, Trash2, UserX, ChevronLeft, ChevronRight,
   AlertTriangle, MessageCircle, UserCog, Wallet, Crown,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -41,7 +41,7 @@ type Section =
 const NAV: { id: Section; label: string; icon: any }[] = [
   { id: "overview", label: "Dashboard", icon: LayoutDashboard },
   { id: "users", label: "All Users", icon: Users },
-  { id: "merchants", label: "Merchants / Shops", icon: Store },
+  { id: "merchants", label: "Merchant Shop View", icon: Store },
   { id: "big_merchants", label: "Golden Merchant Management", icon: Crown },
   { id: "matrimony", label: "Matrimony Profiles", icon: Heart },
   { id: "agents", label: "Agent Management", icon: UserCog },
@@ -128,9 +128,9 @@ const adminFetch = async (action: string, extra: Record<string, unknown> = {}) =
     body: JSON.stringify({ action, ...extra }),
   });
   if (!res.ok) {
-    const t = await res.text().catch(() => "");
-    console.error("admin-data error", res.status, t);
-    return null;
+    const body = await res.json().catch(() => null);
+    console.error("admin-data error", res.status, body);
+    return body || { error: `Request failed (${res.status})` };
   }
   return res.json();
 };
@@ -737,32 +737,53 @@ const DuplicateAttemptsSection = () => {
 const MerchantsSection = () => {
   const [rows, setRows] = useState<any[]>([]);
   const [q, setQ] = useState("");
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [selectedShop, setSelectedShop] = useState<any | null>(null);
+  const [savingId, setSavingId] = useState<string | null>(null);
+  const pageSize = 50;
 
   const load = async () => {
-    const data = await adminFetch("merchants");
+    const data = await adminFetch("merchants", { page, pageSize, query: q });
     setRows(data?.rows || []);
+    setTotal(Number(data?.total) || 0);
   };
-  useAutoRefresh(load, 8000);
+  useAutoRefresh(load, 15000, [page, q]);
 
   const togglePremium = async (m: any) => {
-    await adminFetch("update", { table: "merchant_profiles", id: m.id, patch: { is_premium: !m.is_premium } });
-    toast.success("Updated"); load();
+    const result = await adminFetch("update", { table: "merchant_profiles", id: m.id, patch: { is_premium: !m.is_premium } });
+    if (!result?.ok) { toast.error(result?.error || "Could not update the plan badge"); return; }
+    toast.success("Merchant plan badge updated");
+    await load();
   };
-  const toggleVerified = async (m: any) => {
-    await adminFetch("update", { table: "merchant_profiles", id: m.id, patch: { is_verified: !m.is_verified } });
-    toast.success("Updated"); load();
+  const setVerified = async (m: any, verified: boolean) => {
+    setSavingId(m.id);
+    const result = await adminFetch("merchant_status", { id: m.id, verified });
+    setSavingId(null);
+    if (!result?.ok || result?.row?.is_verified !== verified) {
+      toast.error(result?.error || "Approval status could not be confirmed");
+      return;
+    }
+    setRows((current) => current.map((row) => row.id === m.id ? { ...row, ...result.row } : row));
+    setSelectedShop((current: any) => current?.id === m.id ? { ...current, ...result.row } : current);
+    toast.success(verified ? "Shop approved" : "Shop approval removed");
   };
 
-  const filtered = rows.filter((r) =>
-    !q || (r.shop_name || "").toLowerCase().includes(q.toLowerCase()) || (r.phone || "").includes(q)
-  );
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
+  const detailEntries = selectedShop?.category_details && typeof selectedShop.category_details === "object"
+    ? Object.entries(selectedShop.category_details) : [];
+  const photoUrls = Array.isArray(selectedShop?.photos) ? selectedShop.photos.filter(Boolean) : [];
+  const displayDetail = (value: unknown) => Array.isArray(value)
+    ? value.join(", ")
+    : value && typeof value === "object" ? JSON.stringify(value) : String(value ?? "—");
 
   return (
+    <>
     <Card>
       <CardHeader className="flex flex-row items-center justify-between gap-2">
-        <CardTitle>Merchants / Shops ({filtered.length})</CardTitle>
+        <CardTitle>Merchant Shop View ({total})</CardTitle>
         <div className="flex items-center gap-2">
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search..." className="w-64" />
+          <Input value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder="Search shop, owner, phone, or city" className="w-64" />
           <Button size="sm" variant="outline" onClick={load}><RefreshCw className="h-3.5 w-3.5" /></Button>
         </div>
       </CardHeader>
@@ -770,40 +791,79 @@ const MerchantsSection = () => {
         <Table>
           <TableHeader><TableRow>
             <TableHead>Shop</TableHead><TableHead>Owner</TableHead><TableHead>City</TableHead>
-            <TableHead>Phone</TableHead><TableHead>Status</TableHead><TableHead>Actions</TableHead>
+            <TableHead>Contact</TableHead><TableHead>Plan / Approval</TableHead><TableHead className="text-right">Actions</TableHead>
           </TableRow></TableHeader>
           <TableBody>
-            {filtered.map((m) => (
+            {rows.map((m) => (
               <TableRow key={m.id}>
                 <TableCell className="font-medium">{m.shop_name}</TableCell>
                 <TableCell>{m.owner_name || "—"}</TableCell>
                 <TableCell>{m.city || "—"}</TableCell>
-                <TableCell>{m.phone || "—"}</TableCell>
-                <TableCell className="space-x-1">
+                <TableCell>{m.phone || m.whatsapp || "—"}</TableCell>
+                <TableCell className="space-x-1 whitespace-nowrap">
                   {m.is_big_merchant
                     ? <Badge className="bg-amber-500 text-black">👑 Golden</Badge>
                     : m.is_premium ? <Badge className="bg-amber-500">Premium</Badge> : <Badge variant="secondary">Free</Badge>}
-                  <Badge className={m.is_verified ? "bg-emerald-600" : "bg-red-600"}>
-                    {m.is_verified ? "Verified" : "Pending"}
+                  <Badge variant={m.is_verified ? "default" : "secondary"}>
+                    {m.is_verified ? "Approved" : "Pending"}
                   </Badge>
                 </TableCell>
-                <TableCell className="space-x-1">
-                  <Button size="sm" className={m.is_premium ? "bg-amber-500 hover:bg-amber-600 text-black" : "bg-slate-500 hover:bg-slate-600"}
+                <TableCell className="space-x-1 text-right whitespace-nowrap">
+                  <Button size="sm" variant="outline" onClick={() => setSelectedShop(m)}>
+                    <Eye className="mr-1 h-3.5 w-3.5" />Details
+                  </Button>
+                  <Button size="sm" variant={m.is_premium ? "outline" : "secondary"}
                     onClick={() => togglePremium(m)}>
                     {m.is_premium ? "Premium ✓" : "Set Premium"}
                   </Button>
-                  <Button size="sm" className={m.is_verified ? "bg-emerald-600 hover:bg-emerald-700" : "bg-red-600 hover:bg-red-700"}
-                    onClick={() => toggleVerified(m)}>
-                    {m.is_verified ? "Verified ✓" : "Unverified — click to verify"}
+                  <Button size="sm" variant={m.is_verified ? "outline" : "default"} disabled={savingId === m.id}
+                    onClick={() => void setVerified(m, !m.is_verified)}>
+                    {savingId === m.id ? "Saving…" : m.is_verified ? "Unapprove" : "Approve shop"}
                   </Button>
                 </TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
-        {!filtered.length && <p className="py-8 text-center text-sm text-muted-foreground">No merchants</p>}
+        {!rows.length && <p className="py-8 text-center text-sm text-muted-foreground">No merchant shops found</p>}
+        <div className="mt-4 flex items-center justify-between gap-3 border-t pt-4">
+          <p className="text-xs text-muted-foreground">{total ? `${(page - 1) * pageSize + 1}–${Math.min(page * pageSize, total)} of ${total}` : "0 shops"}</p>
+          <div className="flex items-center gap-2">
+            <Button size="icon" variant="outline" aria-label="Previous page" title="Previous page" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}><ChevronLeft className="h-4 w-4" /></Button>
+            <span className="min-w-20 text-center text-xs">Page {page} of {pageCount}</span>
+            <Button size="icon" variant="outline" aria-label="Next page" title="Next page" disabled={page >= pageCount} onClick={() => setPage((p) => Math.min(pageCount, p + 1))}><ChevronRight className="h-4 w-4" /></Button>
+          </div>
+        </div>
       </CardContent>
     </Card>
+    <Dialog open={!!selectedShop} onOpenChange={(open) => !open && setSelectedShop(null)}>
+      <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto">
+        <DialogHeader><DialogTitle>{selectedShop?.shop_name || "Merchant shop details"}</DialogTitle></DialogHeader>
+        {selectedShop && (
+          <div className="space-y-5 text-sm">
+            <div className="flex flex-wrap gap-2">
+              <Badge variant={selectedShop.is_verified ? "default" : "secondary"}>{selectedShop.is_verified ? "Approved" : "Pending approval"}</Badge>
+              <Badge variant="outline">{selectedShop.is_big_merchant ? "Golden Merchant" : selectedShop.is_premium ? "Premium Merchant" : "Free Merchant"}</Badge>
+              {selectedShop.access_status === "suspended" && <Badge variant="destructive">Suspended</Badge>}
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {[["Owner", selectedShop.owner_name], ["Hindi shop name", selectedShop.shop_name_hindi], ["Category", selectedShop.category], ["Phone", selectedShop.phone], ["WhatsApp", selectedShop.whatsapp], ["City", selectedShop.city], ["Pincode", selectedShop.pincode], ["Address", selectedShop.address], ["Tier plan", selectedShop.premium_plan], ["Plan ends", selectedShop.plan_ends_at], ["Access", selectedShop.access_status], ["Slug", selectedShop.slug]].map(([label, value]) => (
+                <div key={label} className="min-w-0 border-b pb-2">
+                  <p className="text-xs text-muted-foreground">{label}</p>
+                  <p className="break-words font-medium">{value || "—"}</p>
+                </div>
+              ))}
+            </div>
+            {selectedShop.description && <div><p className="text-xs text-muted-foreground">Description</p><p className="whitespace-pre-wrap">{selectedShop.description}</p></div>}
+            {detailEntries.length > 0 && <div><p className="mb-2 text-xs font-semibold text-muted-foreground">Category-specific details</p><div className="grid gap-2 sm:grid-cols-2">{detailEntries.map(([key, value]) => <div key={key} className="break-words rounded border p-2"><p className="text-xs text-muted-foreground">{key}</p><p>{displayDetail(value)}</p></div>)}</div></div>}
+            {Array.isArray(selectedShop.service_tags) && selectedShop.service_tags.length > 0 && <div className="flex flex-wrap gap-2">{selectedShop.service_tags.map((tag: string) => <Badge key={tag} variant="outline">{tag}</Badge>)}</div>}
+            {photoUrls.length > 0 && <div><p className="mb-2 text-xs font-semibold text-muted-foreground">Shop photos</p><div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{photoUrls.map((url: string, index: number) => <img key={`${url}-${index}`} src={url} alt={`${selectedShop.shop_name} ${index + 1}`} className="aspect-square w-full rounded border object-cover" />)}</div></div>}
+            <div className="flex justify-end border-t pt-3"><Button disabled={savingId === selectedShop.id} onClick={() => void setVerified(selectedShop, !selectedShop.is_verified)}>{savingId === selectedShop.id ? "Saving…" : selectedShop.is_verified ? "Remove approval" : "Approve shop"}</Button></div>
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+    </>
   );
 };
 

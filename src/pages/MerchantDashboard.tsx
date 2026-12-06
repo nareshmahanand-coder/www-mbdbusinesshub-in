@@ -78,6 +78,17 @@ const MerchantDashboard = () => {
     loadData();
   }, [user]);
 
+  useEffect(() => {
+    if (!user?.id) return;
+    const channel = supabase
+      .channel(`merchant-entitlement-${user.id}`)
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "merchant_profiles", filter: `user_id=eq.${user.id}` }, (payload) => {
+        setProfile((current) => current ? { ...current, ...(payload.new as MerchantProfile) } : current);
+      })
+      .subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, [user?.id]);
+
   const loadData = async () => {
     if (!user) return;
     setLoading(true);
